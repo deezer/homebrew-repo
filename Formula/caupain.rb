@@ -22,6 +22,7 @@ class Caupain < Formula
   end
 
   on_linux do
+    depends_on "patchelf" => :build
     # Kotlin/Native cannot run on Linux arm64 hosts, so only x86_64 is buildable.
     depends_on arch: :x86_64
   end
@@ -45,6 +46,9 @@ class Caupain < Formula
     end
     system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache"
     bin.install "cli/build/bin/#{folder}/releaseExecutable/caupain.kexe" => "caupain"
+    # Kotlin/Native always links libcrypt.so.1, but caupain uses none of its symbols.
+    # Homebrew rejects that system library and its libxcrypt only provides libcrypt.so.2.
+    system "patchelf", "--remove-needed", "libcrypt.so.1", bin/"caupain" if OS.linux?
     bash_completion.install "cli/completions/bash-completion.sh" => "caupain"
     fish_completion.install "cli/completions/fish-completion.sh"
     zsh_completion.install "cli/completions/zsh-completion.sh" => "_caupain"
