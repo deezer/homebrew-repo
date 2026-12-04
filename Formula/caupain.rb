@@ -1,8 +1,8 @@
 class Caupain < Formula
   desc "Your best buddy for keeping versions catalogs up to date!"
   homepage "https://github.com/deezer/caupain"
-  url "https://github.com/deezer/caupain/archive/refs/tags/v1.10.1.tar.gz"
-  sha256 "b1e9e9cfb0b348c88c26155856423d368e118670deaff8f010ac86bdd8e924a6"
+  url "https://github.com/deezer/caupain/archive/refs/tags/v1.11.0.tar.gz"
+  sha256 "74513568b374cadef2c6abdf2f334ae9bde169b1b820342940f9682affbd680d"
   license "MIT"
 
   bottle do
