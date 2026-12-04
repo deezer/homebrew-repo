@@ -16,9 +16,14 @@ jobs:
   test-bot:
     strategy:
       matrix:
-        # Formulae in this tap only build macOS binaries.
         os: [ macos-15, macos-26 ]
+        include:
+          - os: ubuntu-latest
+            container:
+              image: ghcr.io/homebrew/brew:main
+              options: --privileged
     runs-on: ${{ matrix.os }}
+    container: ${{ fromJSON(toJSON(matrix.container)) }} # zizmor: ignore[unpinned-images]
     permissions:
       actions: read
       checks: read

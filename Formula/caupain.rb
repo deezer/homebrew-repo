@@ -13,6 +13,19 @@ class Caupain < Formula
 
   depends_on "openjdk" => :build
 
+  # Okio links the native binary against libz.
+  uses_from_macos "zlib"
+
+  on_macos do
+    # Upstream only builds a macosArm64 native binary.
+    depends_on arch: :arm64
+  end
+
+  on_linux do
+    # Kotlin/Native cannot run on Linux arm64 hosts, so only x86_64 is buildable.
+    depends_on arch: :x86_64
+  end
+
   def install
     ENV["GRADLE_OPTS"] = '-Dorg.gradle.configureondemand=true \
     -Dkotlin.incremental=false \
@@ -20,19 +33,16 @@ class Caupain < Formula
     -Dorg.gradle.project.kotlin.native.disableCompilerDaemon=true \
     -Dorg.gradle.jvmargs="-Xmx12g \
     -Dfile.encoding=UTF-8"'
-    task =
-      if Hardware::CPU.arm?
-        ":cli:macosArm64Binaries"
-      else
-        ":cli:macosX64Binaries"
-      end
-    system "./gradlew", task, "--no-configuration-cache"
-    folder =
-      if Hardware::CPU.arm?
-        "macosArm64"
-      else
-        "macosX64"
-      end
+    folder = OS.mac? ? "macosArm64" : "linuxX64"
+    if OS.linux?
+      # Kotlin/Native calls its own linker, bypassing Homebrew's shims, so the
+      # binary gets no RPATH and would load the system libz. Point it at Homebrew's.
+      inreplace "cli/build.gradle.kts",
+                'linkerOpts.add("--allow-multiple-definition")',
+                "linkerOpts.add(\"--allow-multiple-definition\")\n    " \
+                "linkerOpts.addAll(listOf(\"-rpath\", \"#{HOMEBREW_PREFIX}/lib\"))"
+    end
+    system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache"
     bin.install "cli/build/bin/#{folder}/releaseExecutable/caupain.kexe" => "caupain"
     bash_completion.install "cli/completions/bash-completion.sh" => "caupain"
     fish_completion.install "cli/completions/fish-completion.sh"
