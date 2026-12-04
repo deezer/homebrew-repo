@@ -1,8 +1,8 @@
 class Caupain < Formula
   desc "Your best buddy for keeping versions catalogs up to date!"
   homepage "https://github.com/deezer/caupain"
-  url "https://github.com/deezer/caupain/archive/refs/tags/v1.11.1.tar.gz"
-  sha256 "ef94be32a56c98f08d6c7f5c765dad8990864ebf1107a52fb80884eb2383f9bb"
+  url "https://github.com/deezer/caupain/archive/refs/tags/v1.11.2.tar.gz"
+  sha256 "34d71810eb0cc9f0f95c6d6766a371d8f11aa3103ce373c69e8a5792db9b69c0"
   license "MIT"
 
   bottle do
@@ -15,6 +15,8 @@ class Caupain < Formula
 
   depends_on "openjdk" => :build
 
+  # generateCompletions.sh is a zsh script.
+  uses_from_macos "zsh" => :build
   # Okio links the native binary against libz.
   uses_from_macos "zlib"
 
@@ -24,7 +26,6 @@ class Caupain < Formula
   end
 
   on_linux do
-    depends_on "patchelf" => :build
     # Kotlin/Native cannot run on Linux arm64 hosts, so only x86_64 is buildable.
     depends_on arch: :x86_64
   end
@@ -35,23 +36,17 @@ class Caupain < Formula
     ENV["GRADLE_OPTS"] = "-Dorg.gradle.configureondemand=true " \
                          "-Dkotlin.incremental=false " \
                          "-Dorg.gradle.project.kotlin.incremental.multiplatform=false " \
-                         "-Dorg.gradle.project.kotlin.native.disableCompilerDaemon=true"
+                         "-Dorg.gradle.project.kotlin.native.disableCompilerDaemon=true " \
+                         "-Dorg.gradle.configuration-cache=false"
     folder = OS.mac? ? "macosArm64" : "linuxX64"
-    if OS.linux?
-      # Kotlin/Native calls its own linker, bypassing Homebrew's shims, so the
-      # binary gets no RPATH and would load the system libz. Point it at Homebrew's
-      # zlib, which is keg-only on Linux so it isn't linked into HOMEBREW_PREFIX/lib.
-      inreplace "cli/build.gradle.kts",
-                'linkerOpts.add("--allow-multiple-definition")',
-                "linkerOpts.add(\"--allow-multiple-definition\")\n    " \
-                "linkerOpts.addAll(listOf(\"-rpath\", \"#{formula_opt_lib("zlib")}\"))"
-    end
-    system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache",
-           "-Dorg.gradle.jvmargs=-Xmx12g -Dfile.encoding=UTF-8"
+    gradle_args = [":cli:#{folder}Binaries", "-Dorg.gradle.jvmargs=-Xmx12g -Dfile.encoding=UTF-8"]
+    # Kotlin/Native calls its own linker, bypassing Homebrew's shims, so the binary gets no RPATH
+    # and would load the system libz. Point it at Homebrew's zlib, which is keg-only on Linux.
+    gradle_args << "-Pcaupain.linux.rpath=#{formula_opt_lib("zlib")}" if OS.linux?
+    system "./gradlew", *gradle_args
     bin.install "cli/build/bin/#{folder}/releaseExecutable/caupain.kexe" => "caupain"
-    # Kotlin/Native always links libcrypt.so.1, but caupain uses none of its symbols.
-    # Homebrew rejects that system library and its libxcrypt only provides libcrypt.so.2.
-    system "patchelf", "--remove-needed", "libcrypt.so.1", bin/"caupain" if OS.linux?
+    # Regenerate the completion scripts so they always match this version's options.
+    system "zsh", "./generateCompletions.sh"
     bash_completion.install "cli/completions/bash-completion.sh" => "caupain"
     fish_completion.install "cli/completions/fish-completion.sh" => "caupain.fish"
     zsh_completion.install "cli/completions/zsh-completion.sh" => "_caupain"
