@@ -30,12 +30,12 @@ class Caupain < Formula
   end
 
   def install
-    ENV["GRADLE_OPTS"] = '-Dorg.gradle.configureondemand=true \
-    -Dkotlin.incremental=false \
-    -Dorg.gradle.project.kotlin.incremental.multiplatform=false \
-    -Dorg.gradle.project.kotlin.native.disableCompilerDaemon=true \
-    -Dorg.gradle.jvmargs="-Xmx12g \
-    -Dfile.encoding=UTF-8"'
+    # gradlew splits GRADLE_OPTS with xargs: keep it on one line and without nested quotes,
+    # otherwise the whole variable is dropped. Options containing spaces go on the command line.
+    ENV["GRADLE_OPTS"] = "-Dorg.gradle.configureondemand=true " \
+                         "-Dkotlin.incremental=false " \
+                         "-Dorg.gradle.project.kotlin.incremental.multiplatform=false " \
+                         "-Dorg.gradle.project.kotlin.native.disableCompilerDaemon=true"
     folder = OS.mac? ? "macosArm64" : "linuxX64"
     if OS.linux?
       # Kotlin/Native calls its own linker, bypassing Homebrew's shims, so the
@@ -46,7 +46,8 @@ class Caupain < Formula
                 "linkerOpts.add(\"--allow-multiple-definition\")\n    " \
                 "linkerOpts.addAll(listOf(\"-rpath\", \"#{formula_opt_lib("zlib")}\"))"
     end
-    system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache"
+    system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache",
+           "-Dorg.gradle.jvmargs=-Xmx12g -Dfile.encoding=UTF-8"
     bin.install "cli/build/bin/#{folder}/releaseExecutable/caupain.kexe" => "caupain"
     # Kotlin/Native always links libcrypt.so.1, but caupain uses none of its symbols.
     # Homebrew rejects that system library and its libxcrypt only provides libcrypt.so.2.
