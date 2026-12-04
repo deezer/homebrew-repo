@@ -56,9 +56,9 @@ class Caupain < Formula
   def caveats
     <<~EOS
       If you upgraded from a version before 1.11.2, zsh completion for caupain only
-      starts working once zsh's completion cache is rebuilt. Run this once, then
-      open a new shell:
-        rm -f ~/.zcompdump*
+      starts working once zsh's completion cache is rebuilt. Run this once in zsh,
+      then open a new shell:
+        rm -f "$_comp_dumpfile"*
     EOS
   end
 
