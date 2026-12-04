@@ -52,6 +52,16 @@ class Caupain < Formula
     zsh_completion.install "cli/completions/zsh-completion.sh" => "_caupain"
   end
 
+  # TODO: remove in a later release, once most users have upgraded past 1.11.2.
+  def caveats
+    <<~EOS
+      If you upgraded from a version before 1.11.2, zsh completion for caupain only
+      starts working once zsh's completion cache is rebuilt. Run this once, then
+      open a new shell:
+        rm -f ~/.zcompdump*
+    EOS
+  end
+
   test do
     resource "testcatalog" do
       url "https://raw.githubusercontent.com/deezer/caupain/refs/heads/main/cli/tests/libs.versions.toml"
