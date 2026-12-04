@@ -36,11 +36,12 @@ class Caupain < Formula
     folder = OS.mac? ? "macosArm64" : "linuxX64"
     if OS.linux?
       # Kotlin/Native calls its own linker, bypassing Homebrew's shims, so the
-      # binary gets no RPATH and would load the system libz. Point it at Homebrew's.
+      # binary gets no RPATH and would load the system libz. Point it at Homebrew's
+      # zlib, which is keg-only on Linux so it isn't linked into HOMEBREW_PREFIX/lib.
       inreplace "cli/build.gradle.kts",
                 'linkerOpts.add("--allow-multiple-definition")',
                 "linkerOpts.add(\"--allow-multiple-definition\")\n    " \
-                "linkerOpts.addAll(listOf(\"-rpath\", \"#{HOMEBREW_PREFIX}/lib\"))"
+                "linkerOpts.addAll(listOf(\"-rpath\", \"#{formula_opt_lib("zlib")}\"))"
     end
     system "./gradlew", ":cli:#{folder}Binaries", "--no-configuration-cache"
     bin.install "cli/build/bin/#{folder}/releaseExecutable/caupain.kexe" => "caupain"
