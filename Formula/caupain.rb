@@ -52,7 +52,7 @@ class Caupain < Formula
     # Homebrew rejects that system library and its libxcrypt only provides libcrypt.so.2.
     system "patchelf", "--remove-needed", "libcrypt.so.1", bin/"caupain" if OS.linux?
     bash_completion.install "cli/completions/bash-completion.sh" => "caupain"
-    fish_completion.install "cli/completions/fish-completion.sh"
+    fish_completion.install "cli/completions/fish-completion.sh" => "caupain.fish"
     zsh_completion.install "cli/completions/zsh-completion.sh" => "_caupain"
   end
 
