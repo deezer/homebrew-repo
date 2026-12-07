@@ -4,6 +4,7 @@ class Caupain < Formula
   url "https://github.com/deezer/caupain/archive/refs/tags/v1.11.2.tar.gz"
   sha256 "34d71810eb0cc9f0f95c6d6766a371d8f11aa3103ce373c69e8a5792db9b69c0"
   license "MIT"
+  head "https://github.com/deezer/caupain.git", branch: "main"
 
   bottle do
     root_url "https://github.com/deezer/homebrew-repo/releases/download/caupain-1.11.2"
