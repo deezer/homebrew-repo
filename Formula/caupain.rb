@@ -7,10 +7,10 @@ class Caupain < Formula
   head "https://github.com/deezer/caupain.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/deezer/homebrew-repo/releases/download/caupain-1.12.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "03d485500574dd6af3430e79e0ceec07749aec0fa0243022e4c18bdf8196c9fc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c214b96750d648943bc14d56eb218aba836823639bbb2ce3426dcae2d7da231b"
-    sha256 cellar: :any,                 x86_64_linux:  "c9736dd144b69e2f2f8c325f455c9ff800a26529b3816caa38f2d5fe864b38c3"
+    root_url "https://github.com/deezer/homebrew-repo/releases/download/caupain-1.13.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1d9b90c2a8cbf20737cb688a4d820017ea0f7a065c59a753ee228a0d966dfa0d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0111e210956238b9858c28c14988af8f9d9fed70dc6703e81638fbbea7eed9ac"
+    sha256 cellar: :any,                 x86_64_linux:  "745fb8c6cc86541c27c548302b7d8df0e8b759d9968f793ed44e80e0990018e7"
   end
 
   depends_on "openjdk" => :build
